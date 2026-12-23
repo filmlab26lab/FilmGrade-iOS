@@ -9,6 +9,7 @@ struct HomeView: View {
     @State private var pendingFilm: FilmProfile?
     @State private var goEditor = false
     @State private var goCustom = false
+    @State private var goAI = false
     @State private var loadingVideo = false
     @State private var pickError: String?
     @State private var infoFilm: FilmProfile?
@@ -26,6 +27,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 26) {
                         header
                         pickerCard
+                        aiCard
                         filmSection
                         myLooksSection
                         footerNote
@@ -43,6 +45,9 @@ struct HomeView: View {
             }
             .navigationDestination(isPresented: $goCustom) {
                 CustomLookView()
+            }
+            .navigationDestination(isPresented: $goAI) {
+                AIGradeView(source: nil, onApply: nil)
             }
             .sheet(item: $infoFilm) { film in
                 FilmInfoSheet(film: film) { url in
@@ -121,6 +126,40 @@ struct HomeView: View {
         }
         .buttonStyle(.plain)
         .disabled(loadingVideo)
+    }
+
+    private var aiCard: some View {
+        Button {
+            goAI = true
+        } label: {
+            HStack(spacing: 14) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 14)
+                        .fill(Theme.accent.opacity(0.18))
+                        .frame(width: 52, height: 52)
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundColor(Theme.accent)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("AI 仿色")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundColor(.white)
+                    Text("AI 看懂画面自动挑色调 · 1 张参考图 / 1 段参考视频一键仿色")
+                        .font(.caption)
+                        .foregroundColor(Theme.textSecondary)
+                        .lineSpacing(2)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .foregroundColor(Theme.textSecondary)
+            }
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: 20).fill(Theme.card))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Theme.accent.opacity(0.35), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 
     private var filmSection: some View {

@@ -26,6 +26,7 @@ struct EditorView: View {
     @State private var exportedURL: URL?
     @State private var statusText: String?
     @State private var rebuildTask: Task<Void, Never>?
+    @State private var showAI = false
 
     var body: some View {
         ZStack {
@@ -63,6 +64,16 @@ struct EditorView: View {
             rebuildTask?.cancel()
             player.pause()
         }
+        .sheet(isPresented: $showAI) {
+            if let stats {
+                AIGradeView(source: AIGradeSource(videoURL: videoURL, stats: stats)) { film in
+                    selectedFilm = film
+                    scheduleRebuild()
+                    statusText = "已套用 AI 风格「\(film.name)」"
+                }
+                .environmentObject(store)
+            }
+        }
     }
 
     // MARK: - Content
@@ -71,6 +82,7 @@ struct EditorView: View {
         ScrollView {
             VStack(spacing: 18) {
                 previewCard
+                aiBar
                 filmStrip
                 controlsCard
                 exportArea
@@ -147,6 +159,43 @@ struct EditorView: View {
                         if holdingOriginal { setHold(false) }
                     }
             )
+    }
+
+    private var aiBar: some View {
+        Button {
+            showAI = true
+        } label: {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color.black.opacity(0.16))
+                        .frame(width: 40, height: 40)
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundColor(.black)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("AI 仿色")
+                        .font(.system(size: 16, weight: .heavy))
+                        .foregroundColor(.black)
+                    Text("AI 看画面智能推荐 · 一张参考图/一段视频也能仿色")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(Color.black.opacity(0.68))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(Color.black.opacity(0.6))
+            }
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: 18)
+                .fill(LinearGradient(colors: [Theme.accent, Color(hex: "#F4C56A")],
+                                     startPoint: .leading, endPoint: .trailing)))
+        }
+        .buttonStyle(.plain)
+        .disabled(stats == nil)
     }
 
     private var filmStrip: some View {

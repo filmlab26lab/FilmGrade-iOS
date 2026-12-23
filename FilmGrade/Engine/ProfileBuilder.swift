@@ -5,8 +5,8 @@ import CoreGraphics
 /// Mirrors `cmd_profile()` in grade.py: luminance/chroma statistics from Lab,
 /// a 5-colour palette from k-means on RGB, and 3 dominant hue poles.
 enum ProfileBuilder {
-    static func build(name: String, images: [CGImage]) throws -> FilmProfile {
-        guard images.count >= 3 else { throw GradeError.notEnoughStills }
+    static func build(name: String, images: [CGImage], minCount: Int = 3) throws -> FilmProfile {
+        guard images.count >= minCount else { throw GradeError.notEnoughStills }
 
         var allLabs: [LabColor] = []
         var rgbPoints: [Double] = []   // flat r,g,b triples, 0...255
