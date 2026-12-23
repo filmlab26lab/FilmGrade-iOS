@@ -1,0 +1,5 @@
+build_out/
+out/
+xcuserdata/
+*.xcuserstate
+.DS_Store
